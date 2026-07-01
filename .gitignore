@@ -31,5 +31,5 @@ Thumbs.db
 # Brainstorm companion artifacts (local mockups)
 .superpowers/
 
-# Local-only Claude settings
-.claude/settings.local.json
+# Claude Code local config
+.claude/
