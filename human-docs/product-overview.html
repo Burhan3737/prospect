@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prospect — What It Does</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#efe9dc;--surface:#faf7ef;--surface-2:#f4efe3;
+    --ink:#211d17;--ink-2:#5b554a;--muted:#938b7c;
+    --line:#211d1714;--line-2:#211d1726;
+    --persimmon:#d2492c;--amber:#c5871f;--pine:#3c7259;--blue:#2f5fa6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.5;
+    background-image:radial-gradient(var(--line-2) 1px,transparent 1px);background-size:24px 24px;
+    padding:40px 20px 80px}
+  .mono{font-family:"JetBrains Mono",monospace}
+  .wrap{max-width:880px;margin:0 auto}
+
+  .eyebrow{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--persimmon);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--persimmon)}
+  h1{font-family:"Fraunces";font-weight:600;font-size:clamp(30px,5.2vw,52px);letter-spacing:-.015em;margin:0 0 12px;line-height:1.02}
+  h1 em{font-style:italic;color:var(--amber)}
+  .lede{font-size:16px;color:var(--ink-2);max-width:640px;margin:0 0 8px}
+  .lede b{color:var(--ink)}
+  .who{font-family:"JetBrains Mono";font-size:12px;color:var(--muted);margin:0 0 34px}
+
+  .steps{display:flex;flex-direction:column;gap:14px}
+  .step{display:grid;grid-template-columns:52px 1fr 260px;gap:18px;align-items:center;
+    border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:18px 20px;
+    opacity:0;transform:translateY(14px);animation:rise .55s cubic-bezier(.2,.7,.2,1) forwards}
+  .step:nth-child(1){animation-delay:.04s}.step:nth-child(2){animation-delay:.12s}.step:nth-child(3){animation-delay:.2s}.step:nth-child(4){animation-delay:.28s}.step:nth-child(5){animation-delay:.36s}
+  @keyframes rise{to{opacity:1;transform:none}}
+  @media(max-width:720px){.step{grid-template-columns:44px 1fr;}.step .mini{display:none}}
+  .num{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:"Fraunces";font-weight:600;font-size:19px}
+  .txt h3{font-family:"Fraunces";font-weight:600;font-size:19px;margin:0 0 4px}
+  .txt p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.45}
+  .txt .kbd{font-family:"JetBrains Mono";font-size:11px;color:var(--persimmon)}
+
+  /* mini visuals */
+  .mini{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:10px;font-size:10.5px}
+  .cmd{display:flex;align-items:center;gap:7px;border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;background:var(--surface);font-family:"JetBrains Mono";font-size:10px;color:var(--ink-2)}
+  .cmd .auto{margin-left:auto;color:var(--pine);border:1px solid #3c725933;border-radius:6px;padding:2px 6px}
+  .scan .r{font-family:"JetBrains Mono";font-size:9.5px;color:var(--ink-2);display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .live{width:7px;height:7px;border-radius:50%;background:var(--pine)}
+  .subs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px}
+  .sb{font-family:"JetBrains Mono";font-size:8.5px;border:1px solid var(--line-2);border-radius:5px;padding:2px 6px;color:var(--muted)}
+  .sb.on{border-color:var(--pine);color:var(--pine)}
+  .bar{height:5px;border-radius:3px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+  .bar>i{display:block;height:100%;width:64%;background:linear-gradient(90deg,var(--pine),var(--amber),var(--persimmon))}
+  .pcard{border:1px solid var(--line);border-left:2px solid var(--persimmon);border-radius:7px;padding:7px 8px;background:var(--surface);margin-bottom:6px}
+  .pcard:last-child{margin-bottom:0;border-left-color:var(--amber)}
+  .pcard .t{display:flex;justify-content:space-between;align-items:center}
+  .pcard b{font-size:10.5px} .pcard .sc{font-family:"JetBrains Mono";font-weight:600;font-size:12px;color:var(--persimmon)}
+  .pcard:last-child .sc{color:var(--amber)}
+  .heat{height:4px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-top:5px;border:1px solid var(--line)}
+  .heat>i{display:block;height:100%}
+  .metric{display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;font-family:"JetBrains Mono";font-size:8.5px;color:var(--ink-2);margin-bottom:4px}
+  .mb{height:4px;border-radius:3px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+  .mb>i{display:block;height:100%;background:var(--persimmon)}
+  .quote{font-style:italic;color:var(--ink-2);font-size:10px;margin-top:5px;padding-left:7px;border-left:2px solid var(--line-2)}
+  .vote{display:flex;gap:5px;margin-top:6px}
+  .vote span{width:20px;height:20px;border:1px solid var(--line-2);border-radius:6px;display:grid;place-items:center;font-size:10px}
+  .brief .bt{font-family:"Fraunces";font-weight:600;font-size:11px;margin-bottom:5px}
+  .brief .ln{height:5px;border-radius:3px;background:var(--surface);border:1px solid var(--line);margin-bottom:4px}
+  .brief .ln.s{width:70%}
+  .btns{display:flex;gap:5px;margin-top:7px}
+  .btns span{font-family:"JetBrains Mono";font-size:8.5px;border-radius:6px;padding:3px 7px}
+  .btns .pdf{background:var(--ink);color:var(--paper)} .btns .watch{border:1px solid #3c725944;color:var(--pine)}
+
+  /* trust strip */
+  .trust{margin:34px 0 0;border:1px solid var(--line);border-left:3px solid var(--pine);border-radius:12px;background:var(--surface);padding:15px 18px;display:flex;gap:12px;align-items:flex-start}
+  .trust .ic{font-size:18px}
+  .trust b{font-family:"Fraunces";font-size:16px} .trust p{margin:3px 0 0;font-size:13px;color:var(--ink-2)}
+
+  footer{margin-top:30px;font-family:"JetBrains Mono";font-size:11px;color:var(--muted);text-align:center;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Prospect · what it does</p>
+  <h1>Find real problems <em>worth solving</em></h1>
+  <p class="lede">Prospect mines Reddit to surface problems people are <b>actively voicing and want solved</b> — ranked by demand and backed by the real posts. It finds opportunities; it never messages anyone.</p>
+  <p class="who">For idea-stage builders deciding what to build next.</p>
+
+  <div class="steps">
+
+    <!-- 1 -->
+    <div class="step">
+      <div class="num">1</div>
+      <div class="txt"><h3>Enter</h3><p>Describe an interest in plain language — or hit <span class="kbd">✦ auto-pilot</span> and let it pick a promising space. No setup.</p></div>
+      <div class="mini"><div class="cmd">⌕ tools for freelancers <span class="auto">✦ auto-pilot</span></div></div>
+    </div>
+
+    <!-- 2 -->
+    <div class="step">
+      <div class="num">2</div>
+      <div class="txt"><h3>Watch it prospect</h3><p>The search happens in front of you — communities light up, posts stream by, clusters form. You see the work, so you trust the result.</p></div>
+      <div class="mini scan">
+        <div class="r"><span class="live"></span> SCANNING · 6 communities · 1,240 posts</div>
+        <div class="subs"><span class="sb on">r/freelance ✓</span><span class="sb on">r/smallbusiness</span><span class="sb">r/Entrepreneur</span></div>
+        <div class="bar"><i></i></div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="step">
+      <div class="num">3</div>
+      <div class="txt"><h3>Get a ranked board</h3><p>Real problems, clustered into themes and <b>ranked by demand</b> (0–100) — the strongest opportunities first.</p></div>
+      <div class="mini">
+        <div class="pcard"><div class="t"><b>Reconciling invoices</b><span class="sc">92</span></div><div class="heat"><i style="width:92%;background:linear-gradient(90deg,var(--amber),var(--persimmon))"></i></div></div>
+        <div class="pcard"><div class="t"><b>Chasing late payers</b><span class="sc">67</span></div><div class="heat"><i style="width:67%;background:linear-gradient(90deg,var(--pine),var(--amber))"></i></div></div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="step">
+      <div class="num">4</div>
+      <div class="txt"><h3>Dive into one</h3><p>See <b>why it scores</b> what it does, read the <b>actual Reddit posts</b> behind it, and get a "worth building" read. React 👍/👎 to teach it your taste.</p></div>
+      <div class="mini">
+        <div class="metric"><span>volume</span><div class="mb"><i style="width:88%"></i></div></div>
+        <div class="metric"><span>recency</span><div class="mb"><i style="width:95%"></i></div></div>
+        <div class="quote">"matching Stripe payouts by hand every Sunday…"</div>
+        <div class="vote"><span>👍</span><span>👎</span></div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="step">
+      <div class="num">5</div>
+      <div class="txt"><h3>Take it with you</h3><p>Leave with an auto-built <b>Opportunity Brief</b> — download it as a <b>PDF</b>, or keep the agent <b>watching</b> for new problems each week.</p></div>
+      <div class="mini brief">
+        <div class="bt">Opportunity Brief</div>
+        <div class="ln"></div><div class="ln"></div><div class="ln s"></div>
+        <div class="btns"><span class="pdf">↓ PDF</span><span class="watch">◴ keep watching</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="trust">
+    <span class="ic">🔗</span>
+    <div><b>Nothing is unsourced.</b><p>Every problem, quote, and number links straight back to the real Reddit posts behind it — so you can verify demand in one click, not take an AI's word for it.</p></div>
+  </div>
+
+  <footer>Prospect · product overview · see architecture.html &amp; agent-harness.html for how it's built</footer>
+</div>
+</body>
+</html>

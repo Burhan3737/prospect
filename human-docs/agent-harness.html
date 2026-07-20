@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prospect — The Agent Harness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#efe9dc; --surface:#faf7ef; --surface-2:#f4efe3;
+    --ink:#211d17; --ink-2:#5b554a; --muted:#938b7c;
+    --line:#211d1714; --line-2:#211d1726;
+    --persimmon:#d2492c; --amber:#c5871f; --pine:#3c7259; --blue:#2f5fa6; --graphite:#4a4740;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.5;
+    background-image:radial-gradient(var(--line-2) 1px,transparent 1px);background-size:24px 24px;
+    padding:38px 20px 90px}
+  .mono{font-family:"JetBrains Mono",monospace}
+  .wrap{max-width:900px;margin:0 auto}
+
+  .eyebrow{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--persimmon);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--persimmon)}
+  h1{font-family:"Fraunces";font-weight:600;font-size:clamp(29px,5vw,48px);letter-spacing:-.015em;margin:0 0 10px;line-height:1.03}
+  h1 em{font-style:italic;color:var(--amber)}
+  .lede{font-size:15px;color:var(--ink-2);max-width:640px;margin:0 0 20px}
+  .lede b{color:var(--ink)}
+
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:14px}
+  .legend .k{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono";font-size:11px;color:var(--ink-2)}
+  .sw{width:12px;height:12px;border-radius:4px;display:inline-block;flex:none}
+  .sw.llm{background:var(--persimmon)}.sw.rules{background:var(--pine)}.sw.reddit{background:var(--blue)}
+  .sw.gate{background:var(--graphite)}.sw.loop{background:var(--amber)}.sw.term{background:var(--ink)}
+
+  .callout{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:10px;padding:12px 15px;background:var(--surface);margin-bottom:30px}
+  .callout .ic{font-size:16px;flex:none}
+  .callout b{font-size:13px}.callout p{margin:2px 0 0;font-size:12.5px;color:var(--ink-2)}
+
+  /* flow */
+  .flow{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .fnode{border:1px solid var(--line-2);border-radius:12px;background:var(--surface);padding:13px 16px;position:relative;transition:transform .18s,box-shadow .18s}
+  .fnode:hover{transform:translateY(-2px);box-shadow:0 14px 30px -22px #211d1766}
+  .fnode .tag{font-family:"JetBrains Mono";font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:20px;display:inline-block;margin-bottom:6px}
+  .fnode h4{margin:0;font-size:14.5px;font-weight:600;font-family:"Fraunces"}
+  .fnode p{margin:4px 0 0;font-size:12px;color:var(--ink-2);line-height:1.4}
+  .fnode .file{font-family:"JetBrains Mono";font-size:10px;color:var(--muted);margin-top:6px}
+  .llm{border-left:3px solid var(--persimmon)} .rules{border-left:3px solid var(--pine)}
+  .reddit{border-left:3px solid var(--blue)} .gate{border-left:3px solid var(--graphite);border-color:var(--graphite)}
+  .term{border-left:3px solid var(--ink)} .trig{border-left:3px solid var(--amber)}
+  .t-llm{background:#d2492c18;color:var(--persimmon)} .t-rules{background:#3c725918;color:var(--pine)}
+  .t-reddit{background:#2f5fa618;color:var(--blue)} .t-gate{background:#4a474018;color:var(--graphite)}
+  .t-term{background:#211d1714;color:var(--ink)} .t-trig{background:#c5871f22;color:#946417}
+
+  .conn{height:26px;display:flex;align-items:center;justify-content:center;color:var(--line-2)}
+  .conn::after{content:"▼";font-size:12px}
+  .conn.lbl{flex-direction:column;height:auto;gap:2px;padding:5px 0}
+  .conn .cl{font-family:"JetBrains Mono";font-size:9.5px;color:var(--muted)}
+
+  /* two triggers merge */
+  .triggers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.triggers{grid-template-columns:1fr}}
+
+  /* branch (decision) */
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  @media(max-width:560px){.branch{grid-template-columns:1fr}}
+  .path{border:1px dashed var(--line-2);border-radius:10px;padding:10px 12px;background:#faf7ef99}
+  .path .pl{font-family:"JetBrains Mono";font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 5px}
+  .path.pass .pl{color:var(--pine)} .path.fail .pl{color:var(--persimmon)}
+  .path p{margin:0;font-size:11.5px;color:var(--ink-2)}
+
+  /* LOOP region */
+  .loopbox{position:relative;border:1.5px dashed var(--amber);border-radius:16px;padding:16px 16px 16px 44px;background:#c5871f0d;margin:2px 0}
+  .loopbox>.ll{position:absolute;top:-10px;left:18px;background:var(--paper);padding:0 8px;font-family:"JetBrains Mono";font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#946417}
+  .rail{position:absolute;left:16px;top:20px;bottom:52px;width:16px}
+  .rail::before{content:"";position:absolute;left:7px;top:0;bottom:0;border-left:2px dashed var(--amber)}
+  .rail .up{position:absolute;left:1px;top:-4px;color:var(--amber);font-size:13px}
+  .rail .rl{position:absolute;left:16px;top:42%;transform:rotate(180deg);writing-mode:vertical-rl;font-family:"JetBrains Mono";font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#946417;white-space:nowrap}
+  .loopfoot{margin-top:12px;display:flex;align-items:center;gap:8px;font-family:"JetBrains Mono";font-size:10.5px;color:#946417}
+  .loopfoot .a{font-size:13px}
+
+  /* harness inset (retry) */
+  .harness{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:14px 16px;margin:2px 0}
+  .harness .ht{font-family:"JetBrains Mono";font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--graphite);margin:0 0 10px}
+  .hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink-2)}
+  .pill{font-family:"JetBrains Mono";font-size:10.5px;border:1px solid var(--line-2);border-radius:20px;padding:4px 10px;background:var(--surface);white-space:nowrap}
+  .pill.ok{border-color:var(--pine);color:var(--pine)} .pill.err{border-color:var(--persimmon);color:var(--persimmon)}
+  .pill.retry{border-color:var(--amber);color:#946417}
+  .harrow{color:var(--muted);font-family:"JetBrains Mono"}
+
+  /* outer loops */
+  h2{font-family:"Fraunces";font-weight:600;font-size:21px;margin:40px 0 6px}
+  .sub{font-size:13px;color:var(--ink-2);margin:0 0 16px}
+  .outer{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.outer{grid-template-columns:1fr}}
+  .ocard{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:15px 16px 15px 18px;overflow:hidden}
+  .ocard.human{border-left:3px solid var(--blue)} .ocard.time{border-left:3px solid var(--pine)}
+  .ocard .oh{font-family:"Fraunces";font-weight:600;font-size:15px;margin:0 0 3px}
+  .ocard .who{font-family:"JetBrains Mono";font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 9px}
+  .ocard.human .who{color:var(--blue)} .ocard.time .who{color:var(--pine)}
+  .ocard p{margin:0;font-size:12px;color:var(--ink-2);line-height:1.45}
+  .ocard .back{margin-top:11px;display:inline-flex;align-items:center;gap:7px;font-family:"JetBrains Mono";font-size:10.5px;color:var(--ink);border:1px solid var(--line-2);border-radius:20px;padding:5px 11px;background:var(--surface-2)}
+  .ocard .back .a{color:var(--persimmon);font-size:13px}
+
+  .gov{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:13px 16px;display:flex;gap:11px;align-items:flex-start}
+  .gov .ic{font-size:15px}
+  .gov b{font-size:13px}.gov p{margin:2px 0 0;font-size:12px;color:var(--ink-2)}
+
+  footer{margin-top:34px;font-family:"JetBrains Mono";font-size:11px;color:var(--muted);text-align:center;border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Prospect · the agent harness</p>
+  <h1>How a scan actually <em>runs</em></h1>
+  <p class="lede">This is the <b>harness</b> — the machinery that drives one scan end to end. Control flow is fixed by our code; the LLM only fills in content at a few stages. Follow the arrows top-to-bottom; the <span style="color:#946417">amber loops</span> repeat, and the two <b>outer loops</b> (human &amp; time) re-enter the top.</p>
+
+  <div class="legend">
+    <span class="k"><span class="sw term"></span> trigger / terminal</span>
+    <span class="k"><span class="sw llm"></span> LLM call (Gemini)</span>
+    <span class="k"><span class="sw reddit"></span> Reddit call</span>
+    <span class="k"><span class="sw rules"></span> deterministic (rules/code)</span>
+    <span class="k"><span class="sw gate"></span> verification gate</span>
+    <span class="k"><span class="sw loop"></span> loop</span>
+  </div>
+
+  <div class="callout">
+    <span class="ic">🧭</span>
+    <div><b>It's a defined pipeline, not an autonomous agent.</b><p>The model never decides "what to do next." Our orchestrator (<span class="mono">engine/runScan.js</span>) calls the stages in order. The only loops are: the <b>batch loop</b> (map), the <b>retry loop</b> (per call), and two <b>bounded outer loops</b> (human refine, time monitor).</p></div>
+  </div>
+
+  <!-- ============ MAIN FLOW ============ -->
+  <div class="flow">
+
+    <!-- triggers -->
+    <div class="triggers">
+      <div class="fnode trig"><span class="tag t-trig">Trigger A</span><h4>User hits "Explore"</h4><p>An interest, or auto-pilot.</p></div>
+      <div class="fnode trig"><span class="tag t-trig">Trigger B</span><h4>Monitor cron fires</h4><p>Weekly, for a watched space.</p></div>
+    </div>
+    <div class="conn lbl"><span class="cl">both enter →</span><span style="color:var(--line-2)">▼</span></div>
+
+    <div class="fnode term"><span class="tag t-term">Orchestrator</span><h4>runScan(scanId) begins</h4><p>Creates the Scan, runs the stages in order as a background task, writes progress rows throughout.</p><div class="file">jobs/scanRunner.js → engine/runScan.js</div></div>
+    <div class="conn"></div>
+
+    <!-- expand -->
+    <div class="fnode llm"><span class="tag t-llm">Stage 01 · LLM</span><h4>Expand</h4><p>Interest → candidate subreddits + search queries. Wrapped in the LLM-call harness (below).</p></div>
+    <div class="conn"></div>
+
+    <!-- fetch -->
+    <div class="fnode reddit"><span class="tag t-reddit">Stage 02 · Reddit</span><h4>Fetch</h4><p>Search those subs → a pool of posts. Rate-limited + retried.</p></div>
+    <div class="conn"></div>
+
+    <!-- rank/shortlist -->
+    <div class="fnode rules"><span class="tag t-rules">Stage 03–04 · Rules</span><h4>Rank &amp; Shortlist → split into batches</h4><p>Score by relevance + engagement + recency; keep top N (~150); slice into batches of ~15.</p></div>
+    <div class="conn lbl"><span class="cl">batches ready ▾</span></div>
+
+    <!-- ===== MAP LOOP ===== -->
+    <div class="loopbox">
+      <span class="ll">↻ Map loop — one pass per batch</span>
+      <div class="rail"><span class="up">▲</span><span class="rl">next batch</span></div>
+
+      <div class="fnode llm"><span class="tag t-llm">Stage 05 · LLM</span><h4>Extract (this batch)</h4><p>Closed-world prompt over ~15 posts → candidate problems, each with <b>source post IDs</b> + a <b>verbatim quote</b>. Structured JSON.</p></div>
+      <div class="conn"></div>
+
+      <div class="fnode gate"><span class="tag t-gate">Stage 06 · Code gate</span><h4>Verify (grounding)</h4><p>For each candidate: does the cited post ID exist in this batch? Is the quote a real substring?</p></div>
+      <div class="branch">
+        <div class="path pass"><p class="pl">✓ pass</p><p>Keep the candidate → add to the verified pool.</p></div>
+        <div class="path fail"><p class="pl">✕ fail</p><p><b>Drop it.</b> A hallucinated problem/quote dies here — it never reaches the board.</p></div>
+      </div>
+
+      <div class="loopfoot"><span class="a">↻</span> more batches? → loop to next batch &nbsp;·&nbsp; batch errored after retries? → <b>skip &amp; log</b> (graceful degrade), keep going</div>
+    </div>
+    <div class="conn lbl"><span class="cl">all batches done ▾</span></div>
+
+    <!-- reduce -->
+    <div class="fnode llm"><span class="tag t-llm">Stage 07 · LLM</span><h4>Reduce</h4><p>Merge / dedupe the verified candidates across batches → final clustered problem themes.</p></div>
+    <div class="conn"></div>
+
+    <!-- score -->
+    <div class="fnode rules"><span class="tag t-rules">Stage 08 · Mixed</span><h4>Score</h4><p><b>Volume + Recency</b> computed from the data (unfakeable) · <b>Intensity + Unmet</b> judged by the LLM with cited evidence · composite 0–100 by rules.</p></div>
+    <div class="conn"></div>
+
+    <!-- persist / terminal -->
+    <div class="fnode term"><span class="tag t-term">Terminal</span><h4>Persist &amp; finish → Board ready</h4><p>Write Problems + Evidence, mark the scan finished. The SPA (polling) loads the ranked board.</p></div>
+  </div>
+
+  <!-- ===== LLM CALL HARNESS (inset) ===== -->
+  <h2>Inside every LLM / Reddit call — the retry harness</h2>
+  <p class="sub">Each amber "LLM" or blue "Reddit" box above is wrapped in this. Small batched calls + retries are exactly what dodge timeouts and rate limits.</p>
+  <div class="harness">
+    <p class="ht">call harness · utils/retry.js + utils/rateLimiter.js</p>
+    <div class="hrow">
+      <span class="pill">call</span><span class="harrow">→</span>
+      <span class="pill">ok?</span><span class="harrow">──✓──→</span>
+      <span class="pill ok">parse structured JSON → return</span>
+    </div>
+    <div class="hrow" style="margin-top:9px">
+      <span class="harrow" style="margin-left:56px">└─ ✕ timeout / 429 / error →</span>
+      <span class="pill retry">retry ×2, exp. backoff</span>
+      <span class="harrow">→ still failing?</span>
+    </div>
+    <div class="hrow" style="margin-top:9px;margin-left:56px">
+      <span class="pill err">a batch → skip + log (board still ships)</span>
+      <span class="harrow">·</span>
+      <span class="pill err">expand/reduce → fail scan gracefully</span>
+    </div>
+  </div>
+  <div class="gov">
+    <span class="ic">⛽</span>
+    <div><b>Governor (hard stop conditions).</b><p>Every run is bounded: a cap on posts (N ≈ 150) and a cap on total LLM calls per scan. The harness can never run away — bounded time, bounded cost, always.</p></div>
+  </div>
+
+  <!-- ===== OUTER LOOPS ===== -->
+  <h2>The two outer loops — bounded, never autonomous</h2>
+  <p class="sub">These are the only ways the pipeline re-runs. Neither is the model deciding on its own.</p>
+  <div class="outer">
+    <div class="ocard human">
+      <p class="who">driven by the human</p>
+      <p class="oh">Refine loop</p>
+      <p>You react 👍/👎 or give a follow-up ("B2B only"). We re-run a <b>scoped</b> pass with narrowed parameters + your taste.</p>
+      <span class="back"><span class="a">↩</span> re-enters at <b>Expand</b> (re-scoped)</span>
+    </div>
+    <div class="ocard time">
+      <p class="who">driven by the clock</p>
+      <p class="oh">Monitor loop</p>
+      <p>node-cron re-runs the whole pipeline weekly, <b>diffs</b> against known clusters, and only surfaces genuinely new problems as a digest.</p>
+      <span class="back"><span class="a">↩</span> re-runs pipeline → <b>diff → digest</b></span>
+    </div>
+  </div>
+
+  <footer>Prospect · the agent harness · reflects docs/PRD.md v0.5 §11 &amp; §11a · fixed pipeline · grounded · bounded</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prospect — System Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#efe9dc; --surface:#faf7ef; --surface-2:#f4efe3;
+    --ink:#211d17; --ink-2:#5b554a; --muted:#938b7c;
+    --line:#211d1714; --line-2:#211d1726;
+    --persimmon:#d2492c; --amber:#c5871f; --pine:#3c7259; --blue:#2f5fa6; --graphite:#4a4740;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Hanken Grotesk",system-ui,sans-serif; -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(var(--line-2) 1px, transparent 1px); background-size:24px 24px;
+    line-height:1.5; padding:38px 22px 80px;
+  }
+  .mono{font-family:"JetBrains Mono",monospace}
+  .wrap{max-width:1160px;margin:0 auto}
+
+  /* header */
+  .eyebrow{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--persimmon);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--persimmon)}
+  h1{font-family:"Fraunces";font-weight:600;font-size:clamp(30px,5vw,50px);letter-spacing:-.015em;margin:0 0 10px;line-height:1.02}
+  h1 em{font-style:italic;color:var(--amber)}
+  .lede{font-size:15px;color:var(--ink-2);max-width:680px;margin:0 0 22px}
+  .lede b{color:var(--ink)}
+
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:34px}
+  .legend .k{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono";font-size:11px;color:var(--ink-2)}
+  .sw{width:12px;height:12px;border-radius:4px;display:inline-block;flex:none}
+  .sw.llm{background:var(--persimmon)} .sw.reddit{background:var(--blue)} .sw.rules{background:var(--pine)}
+  .sw.code{background:var(--graphite)} .sw.store{background:var(--amber)} .sw.ui{background:var(--ink)}
+
+  /* section scaffolding */
+  section{margin:0 0 46px}
+  .sec-label{font-family:"JetBrains Mono";font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+  h2{font-family:"Fraunces";font-weight:600;font-size:23px;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{font-size:13.5px;color:var(--ink-2);margin:0 0 20px;max-width:720px}
+
+  /* generic node */
+  .node{border:1px solid var(--line-2);border-radius:11px;background:var(--surface);padding:12px 13px;transition:transform .2s, box-shadow .2s}
+  .node:hover{transform:translateY(-2px);box-shadow:0 12px 26px -20px #211d1766}
+  .node .tag{font-family:"JetBrains Mono";font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:20px;display:inline-block;margin-bottom:7px}
+  .node h4{margin:0 0 3px;font-size:13.5px;font-weight:600}
+  .node p{margin:0;font-size:11.5px;color:var(--ink-2);line-height:1.4}
+  .t-llm{background:#d2492c18;color:var(--persimmon)} .t-reddit{background:#2f5fa618;color:var(--blue)}
+  .t-rules{background:#3c725918;color:var(--pine)} .t-code{background:#4a474018;color:var(--graphite)}
+  .t-store{background:#c5871f22;color:#946417} .t-ui{background:#211d1714;color:var(--ink)}
+  .bl-llm{border-left:3px solid var(--persimmon)} .bl-reddit{border-left:3px solid var(--blue)}
+  .bl-rules{border-left:3px solid var(--pine)} .bl-code{border-left:3px solid var(--graphite)}
+  .bl-store{border-left:3px solid var(--amber)} .bl-ui{border-left:3px solid var(--ink)}
+
+  /* ===== SYSTEM MAP ===== */
+  .system{display:grid;grid-template-columns:230px 1fr 210px;gap:18px;align-items:stretch}
+  @media(max-width:900px){.system{grid-template-columns:1fr}}
+  .col{display:flex;flex-direction:column;gap:12px}
+  .zone{border:1px dashed var(--line-2);border-radius:14px;padding:14px;background:#faf7ef99}
+  .zone .zt{font-family:"JetBrains Mono";font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .zone .zt .dot{width:7px;height:7px;border-radius:50%;background:var(--pine)}
+  .server-inner{display:flex;flex-direction:column;gap:10px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.row2{grid-template-columns:1fr}}
+  .flowline{font-family:"JetBrains Mono";font-size:10px;color:var(--muted);text-align:center;margin:2px 0}
+
+  /* ===== PIPELINE ===== */
+  .pipe{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+  @media(max-width:1000px){.pipe{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:620px){.pipe{grid-template-columns:repeat(2,1fr)}}
+  .stage{position:relative;border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:12px 11px;opacity:0;transform:translateY(12px);animation:rise .5s cubic-bezier(.2,.7,.2,1) forwards}
+  .stage:nth-child(1){animation-delay:.03s}.stage:nth-child(2){animation-delay:.09s}.stage:nth-child(3){animation-delay:.15s}.stage:nth-child(4){animation-delay:.21s}.stage:nth-child(5){animation-delay:.27s}.stage:nth-child(6){animation-delay:.33s}.stage:nth-child(7){animation-delay:.39s}.stage:nth-child(8){animation-delay:.45s}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .stage:hover{box-shadow:0 12px 26px -20px #211d1766;transform:translateY(-2px)}
+  .stage .n{font-family:"JetBrains Mono";font-size:10px;color:var(--muted)}
+  .stage h4{font-family:"Fraunces";font-weight:600;font-size:15px;margin:3px 0 6px}
+  .stage .chip{font-family:"JetBrains Mono";font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border-radius:20px;display:inline-block;margin-bottom:7px}
+  .stage p{margin:0;font-size:11px;color:var(--ink-2);line-height:1.38}
+  .stage .arrow{position:absolute;right:-6px;top:50%;transform:translateY(-50%);color:var(--line-2);font-family:"JetBrains Mono";font-size:14px;z-index:2}
+  @media(max-width:620px){.stage .arrow{display:none}}
+  .stage.gate{border-color:var(--graphite);box-shadow:0 0 0 1px var(--graphite)}
+  .gate-note{margin-top:14px;display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-left:3px solid var(--graphite);border-radius:10px;padding:12px 14px;background:var(--surface)}
+  .gate-note .ic{font-size:16px;flex:none}
+  .gate-note b{font-size:13px} .gate-note p{margin:2px 0 0;font-size:12px;color:var(--ink-2)}
+
+  /* ===== sequence ===== */
+  .seq{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+  .seq .step{display:grid;grid-template-columns:34px 150px 1fr;gap:12px;align-items:center;padding:11px 15px;border-bottom:1px solid var(--line);font-size:12.5px}
+  .seq .step:last-child{border-bottom:0}
+  .seq .num{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:"JetBrains Mono";font-size:11px;font-weight:600}
+  .seq .file{font-family:"JetBrains Mono";font-size:10.5px;color:var(--persimmon)}
+  .seq .what{color:var(--ink-2)} .seq .what b{color:var(--ink)}
+
+  /* ===== reliability ===== */
+  .rel{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.rel{grid-template-columns:1fr}}
+  .relcard{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 18px}
+  .relcard h3{font-family:"Fraunces";font-weight:600;font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:9px}
+  .relcard h3 .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px}
+  .relcard ul{margin:0;padding:0;list-style:none}
+  .relcard li{position:relative;padding:6px 0 6px 20px;font-size:12.5px;color:var(--ink-2);border-bottom:1px solid var(--line)}
+  .relcard li:last-child{border-bottom:0}
+  .relcard li::before{content:"→";position:absolute;left:0;font-family:"JetBrains Mono";color:var(--persimmon)}
+  .relcard li b{color:var(--ink)}
+
+  /* ===== scale strip ===== */
+  .scale{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:760px){.scale{grid-template-columns:1fr}}
+  .scard{border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:15px 16px}
+  .scard .now{font-family:"JetBrains Mono";font-size:11px;color:var(--ink)}
+  .scard .arrow{font-family:"JetBrains Mono";color:var(--muted);margin:6px 0;font-size:12px}
+  .scard .later{font-family:"JetBrains Mono";font-size:11px;color:var(--pine)}
+  .scard .lbl{font-size:12px;color:var(--ink-2);margin-top:8px}
+
+  /* stack chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip2{font-family:"JetBrains Mono";font-size:11px;color:var(--ink);border:1px solid var(--line-2);border-radius:20px;padding:6px 12px;background:var(--surface)}
+  .chip2 b{color:var(--persimmon)}
+
+  footer{margin-top:20px;font-family:"JetBrains Mono";font-size:11px;color:var(--muted);text-align:center;border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <p class="eyebrow">Prospect · system architecture · MVP</p>
+  <h1>How the <em>agent</em> is wired</h1>
+  <p class="lede">A simple two-part monolith: a <b>React SPA</b> talks to a <b>Node/Express</b> server that owns all secrets, runs the scan as a <b>fixed pipeline</b>, and grounds every finding in a real Reddit post. Colour tells you <b>what each node is</b>.</p>
+
+  <div class="legend">
+    <span class="k"><span class="sw ui"></span> UI / client</span>
+    <span class="k"><span class="sw reddit"></span> Reddit API (external)</span>
+    <span class="k"><span class="sw llm"></span> LLM · Gemini (swappable)</span>
+    <span class="k"><span class="sw rules"></span> Deterministic rules</span>
+    <span class="k"><span class="sw code"></span> Code / verification</span>
+    <span class="k"><span class="sw store"></span> Datastore</span>
+  </div>
+
+  <!-- SYSTEM MAP -->
+  <section>
+    <p class="sec-label">01 · System map</p>
+    <h2>Client → Server → Services</h2>
+    <p class="sub">The browser only ever calls the Express API. The server holds the Reddit + Gemini keys, runs scans in-process, and persists everything to SQLite. Nothing external is exposed to the client.</p>
+
+    <div class="system">
+      <!-- CLIENT -->
+      <div class="col">
+        <div class="zone">
+          <p class="zt"><span class="dot"></span> Browser</p>
+          <div class="node bl-ui">
+            <span class="tag t-ui">React SPA · Vite</span>
+            <h4>explore · board · dive · brief</h4>
+            <p>Renders the 5-step journey; <b>polls</b> scan status ~1–2s to animate the live view.</p>
+          </div>
+        </div>
+        <div class="flowline">│ REST / JSON ▾ &nbsp; ▴ poll</div>
+      </div>
+
+      <!-- SERVER -->
+      <div class="col">
+        <div class="zone" style="height:100%">
+          <p class="zt"><span class="dot"></span> Node / Express server (plain JS)</p>
+          <div class="server-inner">
+            <div class="node bl-ui">
+              <span class="tag t-ui">API routes + auth</span>
+              <h4>routes/ · middleware/session</h4>
+              <p>Thin handlers: auth, start-scan, scan-status, dive, react, brief(PDF). Validate → delegate.</p>
+            </div>
+
+            <div class="node bl-rules">
+              <span class="tag t-rules">Prospecting Engine · pipeline</span>
+              <h4>engine/ — expand → … → score</h4>
+              <p>Runs the 8 stages in order as an in-process background task; writes progress rows.</p>
+            </div>
+
+            <div class="row2">
+              <div class="node bl-reddit">
+                <span class="tag t-reddit">Source Adapter</span>
+                <h4>reddit/</h4>
+                <p>Generic Source interface → Reddit impl (OAuth, rate-limited).</p>
+              </div>
+              <div class="node bl-llm">
+                <span class="tag t-llm">LLMProvider</span>
+                <h4>llm/</h4>
+                <p>One interface; Gemini adapter now, Claude later (1 env var).</p>
+              </div>
+            </div>
+
+            <div class="row2">
+              <div class="node bl-ui">
+                <span class="tag t-code">Jobs</span>
+                <h4>jobs/</h4>
+                <p>scanRunner (bg task) · node-cron weekly monitor.</p>
+              </div>
+              <div class="node bl-ui">
+                <span class="tag t-code">Brief</span>
+                <h4>brief/</h4>
+                <p>Assemble Opportunity Brief → render PDF.</p>
+              </div>
+            </div>
+
+            <div class="node bl-store">
+              <span class="tag t-store">Persistence</span>
+              <h4>db/ · Prisma → SQLite</h4>
+              <p>users · spaces · scans · scan_events · problems · evidence · reactions · monitors.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXTERNAL -->
+      <div class="col">
+        <div class="zone">
+          <p class="zt"><span class="dot" style="background:var(--blue)"></span> External (free tier)</p>
+          <div class="node bl-reddit">
+            <span class="tag t-reddit">Reddit Data API</span>
+            <h4>OAuth · search</h4>
+            <p>Public posts only. Surface-and-link; no personal-data stockpiling.</p>
+          </div>
+          <div class="node bl-llm" style="margin-top:12px">
+            <span class="tag t-llm">Gemini Flash</span>
+            <h4>intelligence</h4>
+            <p>Extraction · clustering · verdict. Structured JSON output.</p>
+          </div>
+        </div>
+        <div class="zone" style="margin-top:12px">
+          <p class="zt"><span class="dot" style="background:var(--amber)"></span> Local</p>
+          <div class="node bl-store">
+            <span class="tag t-store">SQLite file</span>
+            <h4>dev.db</h4>
+            <p>Zero infra. Prisma → Postgres later.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section>
+    <p class="sec-label">02 · The engine — a defined pipeline, not an autonomous agent</p>
+    <h2>One scan, eight stages</h2>
+    <p class="sub">Our code controls the order; the LLM only fills in content at specific stages. The data-acquisition half is purely mechanical; the intelligence half is tightly grounded.</p>
+
+    <div class="pipe">
+      <div class="stage bl-rules"><div class="arrow">→</div><span class="n">01</span><h4>Expand</h4><span class="chip t-llm">LLM</span><p>Interest → subreddits + search queries.</p></div>
+      <div class="stage bl-reddit"><div class="arrow">→</div><span class="n">02</span><h4>Fetch</h4><span class="chip t-reddit">Reddit</span><p>Search those subs → pool of posts.</p></div>
+      <div class="stage bl-rules"><div class="arrow">→</div><span class="n">03</span><h4>Rank</h4><span class="chip t-rules">Rules</span><p>Relevance + engagement + recency.</p></div>
+      <div class="stage bl-rules"><div class="arrow">→</div><span class="n">04</span><h4>Shortlist</h4><span class="chip t-rules">Rules</span><p>Top N (hard cap ~150).</p></div>
+      <div class="stage bl-llm"><div class="arrow">→</div><span class="n">05</span><h4>Map</h4><span class="chip t-llm">LLM · batched</span><p>Extract problems + cite post IDs & verbatim quote.</p></div>
+      <div class="stage gate"><div class="arrow">→</div><span class="n">06</span><h4>Verify</h4><span class="chip t-code">Code</span><p>Drop any citation/quote that isn't real.</p></div>
+      <div class="stage bl-llm"><div class="arrow">→</div><span class="n">07</span><h4>Reduce</h4><span class="chip t-llm">LLM</span><p>Merge / dedupe → clustered themes.</p></div>
+      <div class="stage bl-rules"><span class="n">08</span><h4>Score</h4><span class="chip t-rules">Mixed</span><p>Volume+Recency from data · Intensity+Unmet from LLM.</p></div>
+    </div>
+
+    <div class="gate-note">
+      <span class="ic">🛡️</span>
+      <div><b>Stage 06 is the anti-hallucination gate.</b><p>Nothing reaches the board unless <b>code</b> can match its cited post ID and quote to a real fetched post. A fabricated problem or quote is dropped here — this is what enforces the "100% evidence integrity" KPI, in plain code, not by trusting the model.</p></div>
+    </div>
+  </section>
+
+  <!-- SEQUENCE -->
+  <section>
+    <p class="sec-label">03 · Request flow (interactive scan)</p>
+    <h2>What happens when you hit "explore"</h2>
+    <p class="sub">The start call returns instantly; the scan runs in the background and the SPA polls for progress.</p>
+    <div class="seq">
+      <div class="step"><span class="num">1</span><span class="file mono">POST /scans</span><span class="what"><b>routes/scans.js</b> creates a Scan, kicks off the background task, returns a <b>scanId</b> immediately.</span></div>
+      <div class="step"><span class="num">2</span><span class="file mono">jobs/scanRunner.js</span><span class="what">Runs <b>engine/runScan.js</b> — expand → fetch → rank → shortlist, writing <b>ScanEvent</b> progress rows.</span></div>
+      <div class="step"><span class="num">3</span><span class="file mono">engine/*</span><span class="what">map (extract) → <b>verify</b> (drop fabrications) → reduce (cluster) → score. Writes <b>Problem</b> + <b>Evidence</b>.</span></div>
+      <div class="step"><span class="num">4</span><span class="file mono">GET /scans/:id/status</span><span class="what">SPA polls ~1–2s → animates the live "Prospect" view; on <b>finished</b>, loads the board.</span></div>
+      <div class="step"><span class="num">5</span><span class="file mono">GET /problems/:id</span><span class="what">Dive: why-it-scores + evidence + verdict. <b>POST /reactions</b> feeds the brief + taste.</span></div>
+      <div class="step"><span class="num">6</span><span class="file mono">GET …/brief.pdf</span><span class="what">Brief auto-assembles from explored + 👍'd problems → downloadable <b>PDF</b>.</span></div>
+    </div>
+  </section>
+
+  <!-- RELIABILITY -->
+  <section>
+    <p class="sec-label">04 · Reliability</p>
+    <h2>Not hallucinating, not timing out</h2>
+    <div class="rel">
+      <div class="relcard">
+        <h3><span class="ic" style="background:#d2492c18;color:var(--persimmon)">◆</span> Anti-hallucination (grounding)</h3>
+        <ul>
+          <li><b>Closed-world prompting</b> — use only the provided posts, no outside knowledge.</li>
+          <li><b>Mandatory citations</b> — problems cite post IDs; quotes are verbatim.</li>
+          <li><b>Code-side verify pass</b> — IDs must exist, quotes must match → else dropped.</li>
+          <li><b>Data-derived scores</b> — Volume &amp; Recency computed from data, unfakeable.</li>
+          <li><b>Structured JSON</b> — fixed schema; malformed is rejected, never guessed.</li>
+        </ul>
+      </div>
+      <div class="relcard">
+        <h3><span class="ic" style="background:#3c725918;color:var(--pine)">◴</span> Timeout &amp; errors</h3>
+        <ul>
+          <li><b>Small batched calls</b> — no single request big enough to stall.</li>
+          <li><b>Retries + backoff</b> — per-call timeout, ~2 retries.</li>
+          <li><b>Rate-limit aware</b> — concurrency cap + 429 backoff for the free tier.</li>
+          <li><b>Graceful degradation</b> — a failed batch is skipped &amp; logged; board still ships.</li>
+          <li><b>Resumable + budgeted</b> — progress in SQLite; hard caps on posts &amp; LLM calls.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCALE -->
+  <section>
+    <p class="sec-label">05 · Built to grow (each is a swap, not a rewrite)</p>
+    <h2>MVP now → concurrent scale later</h2>
+    <p class="sub">The seams are already in place, so scaling is localized changes behind the same interfaces.</p>
+    <div class="scale">
+      <div class="scard"><span class="now">in-process task</span><div class="arrow">↓ becomes</div><span class="later">queue + workers (Redis/BullMQ)</span><p class="lbl">jobs/scanRunner.js → a queue producer</p></div>
+      <div class="scard"><span class="now">SQLite</span><div class="arrow">↓ becomes</div><span class="later">Postgres + Redis cache</span><p class="lbl">db/client.js swap; add shared-space cache</p></div>
+      <div class="scard"><span class="now">poll status</span><div class="arrow">↓ becomes</div><span class="later">SSE / pub-sub</span><p class="lbl">useScanStatus hook swaps transport</p></div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section>
+    <p class="sec-label">06 · Stack (MVP)</p>
+    <h2>Everything free-tier</h2>
+    <div class="chips">
+      <span class="chip2"><b>React</b> (Vite, plain JS)</span>
+      <span class="chip2"><b>Node</b> + Express</span>
+      <span class="chip2"><b>Prisma</b> + SQLite</span>
+      <span class="chip2"><b>Gemini Flash</b> · LLMProvider</span>
+      <span class="chip2"><b>Reddit</b> Data API (OAuth)</span>
+      <span class="chip2"><b>node-cron</b> monitor</span>
+      <span class="chip2"><b>PDF</b> brief export</span>
+      <span class="chip2"><b>email + session</b> auth</span>
+    </div>
+  </section>
+
+  <footer>Prospect · architecture reflects docs/PRD.md v0.5 · MVP = fixed pipeline, grounded, free-tier</footer>
+</div>
+</body>
+</html>
